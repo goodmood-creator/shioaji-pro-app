@@ -323,6 +323,10 @@ function BlockView(props: BlockViewProps) {
     const { block, selected, onPinChange, onRemove, ...bodyProps } = props;
     const contract = useBlockContract(block, selected);
     const meta = BLOCK_META[block.type];
+    // 版面 localStorage 依 origin 共用；別的分支/版本存的 block type，這個 build
+    // 可能不認得（例：feat/webview-panel 的 'webview'）。跳過不 render，別讓整個
+    // app 崩掉；block 原封不動留在 storage，切回有該型別的 build 就會恢復。
+    if (!meta) return null;
     const showSymbol =
         meta.pinnable && contract ? ` · ${contract.code}` : '';
 
@@ -392,6 +396,8 @@ function PopoutView({
         20000 + pollJitter,
     );
     const meta = BLOCK_META[type];
+    // 未知 block type（跨分支 localStorage 漂移的彈出視窗）→ 別崩，收掉即可
+    if (!meta) return null;
 
     let body: React.ReactNode = <BlockPlaceholder />;
     if (type === 'pnl') body = <PnlPanel />;
