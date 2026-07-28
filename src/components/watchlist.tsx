@@ -228,6 +228,14 @@ export function Watchlist({
     const renameBusy = useRef(false);
     const renameEscaped = useRef(false);
     const activeList = serverLists.find((l) => l.id === activeListId);
+    // keep the active tab visible when the strip overflows
+    const activeTabRef = useRef<HTMLButtonElement | null>(null);
+    useEffect(() => {
+        activeTabRef.current?.scrollIntoView({
+            block: 'nearest',
+            inline: 'nearest',
+        });
+    }, [activeListId, creating, renaming]);
 
     const startRename = () => {
         if (!activeList) return;
@@ -361,20 +369,49 @@ export function Watchlist({
                     />
                 ) : (
                     <>
-                        <select
-                            className={styles.listSelect}
-                            value={activeListId}
-                            onChange={(e) => {
-                                setConfirmDelete(false);
-                                onSelectList(e.target.value);
+                        <div
+                            className={styles.listTabs}
+                            onWheel={(e) => {
+                                // vertical wheel scrolls the strip horizontally
+                                const el = e.currentTarget;
+                                if (el.scrollWidth > el.clientWidth) {
+                                    el.scrollLeft += e.deltaY;
+                                }
                             }}
                         >
                             {serverLists.map((l) => (
-                                <option key={l.id} value={l.id}>
-                                    {l.name}（{l.contracts.length}）
-                                </option>
+                                <button
+                                    key={l.id}
+                                    ref={
+                                        l.id === activeListId
+                                            ? activeTabRef
+                                            : undefined
+                                    }
+                                    className={
+                                        styles.listTab[
+                                            l.id === activeListId
+                                                ? 'active'
+                                                : 'normal'
+                                        ]
+                                    }
+                                    title={`${l.name}（${l.contracts.length}）`}
+                                    onClick={() => {
+                                        setConfirmDelete(false);
+                                        onSelectList(l.id);
+                                    }}
+                                    onDoubleClick={() => {
+                                        if (l.id === activeListId) {
+                                            startRename();
+                                        }
+                                    }}
+                                >
+                                    {l.name}
+                                    <span className={styles.listTabCount}>
+                                        {l.contracts.length}
+                                    </span>
+                                </button>
                             ))}
-                        </select>
+                        </div>
                         <button
                             className={styles.listBtn}
                             title='重新命名清單'

@@ -111,19 +111,54 @@ export const listPicker = style({
     flexShrink: 0,
 });
 
-export const listSelect = style({
+// one tab per list — single click switches, no dropdown round-trip
+export const listTabs = style({
     flex: 1,
     minWidth: 0,
+    display: 'flex',
+    gap: '4px',
+    overflowX: 'auto',
+    scrollbarWidth: 'none',
+    '::-webkit-scrollbar': { display: 'none' },
+});
+
+const listTabBase = style({
+    flexShrink: 0,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '4px',
     fontFamily: vars.font.body,
     fontSize: '0.72rem',
     fontWeight: 500,
-    color: vars.color.foreground,
+    padding: '3px 8px',
+    whiteSpace: 'nowrap',
+    cursor: 'pointer',
     background: vars.color.inset,
     border: `1px solid ${vars.color.border}`,
     borderRadius: vars.radius.sm,
-    padding: '3px 6px',
-    outline: 'none',
-    ':focus': { borderColor: vars.color.accent },
+    color: vars.color.mutedForeground,
+    ':hover': {
+        color: vars.color.foreground,
+        borderColor: vars.color.borderBright,
+    },
+});
+
+export const listTab = styleVariants({
+    normal: [listTabBase],
+    active: [
+        listTabBase,
+        {
+            color: vars.color.accent,
+            borderColor: vars.color.accent,
+            background: vars.color.accentDim,
+        },
+    ],
+});
+
+export const listTabCount = style({
+    fontSize: '0.62rem',
+    opacity: 0.7,
+    fontVariantNumeric: 'tabular-nums',
 });
 
 export const listBtn = style({
